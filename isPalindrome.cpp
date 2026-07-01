@@ -1,4 +1,5 @@
 #include <iostream>
+#include <memory>
 #include <string>
 #include "ArrayQueue.h"
 #include "ArrayStack.h"
@@ -6,32 +7,24 @@
 bool isPalindrome(const std::string& s)
 {
 	// create stack and queue
-	StackInterface<char>* letters = new ArrayStack<char>();
-	QueueInterface<char>* lettersQ = new ArrayQueue<char>();
+	std::unique_ptr<StackInterface<char>> letters = std::make_unique<ArrayStack<char>>();
+	std::unique_ptr<QueueInterface<char>> lettersQ = std::make_unique<ArrayQueue<char>>();
 	// populate both
-	for (int i = 0; i < s.size(); i++)
+	for (auto ch : s)
 	{
-		letters->push(s[i]);
-		lettersQ->enqueue(s[i]);
+		letters->push(ch);
+		lettersQ->enqueue(ch);
 	}
 	// compare character by character
 	while (!lettersQ->isEmpty())
 	{
 		if (letters->peek() != lettersQ->peekFront())
 		{
-			delete letters;
-			delete lettersQ;
-			letters = nullptr;
-			lettersQ = nullptr;
 			return false;
 		}
 		letters->pop();
 		lettersQ->dequeue();
 	}
-	delete letters;
-	delete lettersQ;
-	letters = nullptr;
-	lettersQ = nullptr;
 	return true;
 }
 
